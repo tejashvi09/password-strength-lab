@@ -17,8 +17,11 @@ Runs in the browser, on the command line, and as a dependency-free library. Buil
 - **Keyboard walks** — runs that trace neighbouring keys on QWERTY or the number pad (`qwerty`, `asdf`, `1qaz2wsx`), counting direction changes.
 - **Dates** — plausible years, and 6/8-digit runs that parse as a real calendar date.
 - **Sequences and repeats** — `abc`, `4321`, `aaaa`, `abcabc`.
+- **Word-like runs** — even a word that isn't in the list (`swordfish`, an obscure or foreign word) is priced as language, not as random letters, as long as it reads like a word.
 
 Everything left over is treated as brute-force, priced by the character classes used.
+
+It grades strictly on purpose. The score is also capped by length and variety, because a short or single-case password is never strong no matter what the raw guess count says: **"very strong" needs at least 12 characters and three character types**, a single character class can't beat "fair", and anything under 6 characters is "very weak". So `rainbow7` is weak, not strong.
 
 ## CLI
 
@@ -73,6 +76,8 @@ Named matchers and the guess model are exported too (`allMatches`, `estimateGues
 ## How it works
 
 Each matcher reports every pattern it can see, with a **guess cost** — how many tries someone who knows the trick would need (a top-ranked common password ≈ its rank; a bare year ≈ 127; a keyboard walk scales with length and turns). A short dynamic program then finds the cheapest way to cover the whole password with matches, brute-forcing any gaps, and multiplies the costs together. That product is the guess estimate; the score and crack times fall out of it.
+
+A run of letters that reads like a word but isn't in the list is priced as language rather than as random characters, so an unknown word never scores as if it were noise. Finally the raw score is capped by length and character variety (see above), so a short or low-variety password is never rated strong.
 
 Crack time assumes an attacker expects to succeed after about half the space, at four illustrative speeds — from a rate-limited login form (100/hour) to a stolen fast-hash database on a GPU (10¹⁰/second).
 

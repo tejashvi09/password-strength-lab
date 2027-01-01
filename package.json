@@ -1,6 +1,6 @@
 {
   "name": "password-strength-lab",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Estimate how hard a password is to guess — dictionary, keyboard-walk, leet and date detection, then a guesses-to-crack-time number. One engine, in the browser, a CLI and an npm package.",
   "type": "module",
   "main": "./src/index.js",

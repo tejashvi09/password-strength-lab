@@ -12,6 +12,7 @@ const segs = [...meter.querySelectorAll(".seg")];
 
 const TYPE_LABEL = {
   dictionary: "dictionary",
+  alpharun: "word-like",
   keyboard: "keyboard walk",
   date: "date",
   sequence: "sequence",
