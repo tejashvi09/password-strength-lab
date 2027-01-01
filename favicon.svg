@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#0a0b10"/>
+  <!-- shield -->
+  <path d="M16 4 L25 7 V15 C25 21 21 25 16 27 C11 25 7 21 7 15 V7 Z" fill="none" stroke="#8b7bff" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- strength bars inside -->
+  <rect x="12" y="17" width="2.4" height="4"  rx="1" fill="#ef4d5a"/>
+  <rect x="15" y="14" width="2.4" height="7"  rx="1" fill="#f0b33a"/>
+  <rect x="18" y="11" width="2.4" height="10" rx="1" fill="#35d0ba"/>
+</svg>

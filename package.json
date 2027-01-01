@@ -1,0 +1,47 @@
+{
+  "name": "password-strength-lab",
+  "version": "1.0.0",
+  "description": "Estimate how hard a password is to guess — dictionary, keyboard-walk, leet and date detection, then a guesses-to-crack-time number. One engine, in the browser, a CLI and an npm package.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "password-strength-lab": "cli.js"
+  },
+  "files": [
+    "src",
+    "cli.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/matchers.test.js test/analyze.test.js",
+    "start": "node cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tejashvi09/password-strength-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tejashvi09/password-strength-lab/issues"
+  },
+  "keywords": [
+    "password",
+    "password-strength",
+    "strength-meter",
+    "zxcvbn",
+    "security",
+    "entropy",
+    "crack-time",
+    "cli",
+    "100-builds"
+  ],
+  "author": "Tejashvi Tiwari",
+  "homepage": "https://tejashvi09.github.io/password-strength-lab/"
+}
