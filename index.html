@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password Strength Lab — watch a cracker read your password</title>
+<meta name="description" content="Type a password and watch the lab pick it apart — dictionary words, keyboard walks, leet swaps and dates — then estimate how long it would take to crack. Runs entirely in your browser; nothing is ever sent anywhere.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1>Password Strength&nbsp;<span>Lab</span></h1>
+    </div>
+    <p class="tag">Type a password. Watch a cracker take it apart.</p>
+    <p class="privacy"><span class="dot" aria-hidden="true"></span>Everything runs in your browser. Your password is never sent anywhere — no network, no storage.</p>
+  </header>
+
+  <section class="console">
+    <div class="field">
+      <label for="pw" class="sr-only">Password to test</label>
+      <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Type a password…" aria-describedby="verdict">
+      <button type="button" id="toggle" class="reveal" aria-pressed="false" aria-label="Show password">show</button>
+    </div>
+
+    <div class="examples">
+      <span class="examples-label">try one:</span>
+      <button type="button" class="chip" data-pw="password">password</button>
+      <button type="button" class="chip" data-pw="Summer2024!">Summer2024!</button>
+      <button type="button" class="chip" data-pw="P@ssw0rd">P@ssw0rd</button>
+      <button type="button" class="chip" data-pw="1qaz2wsx">1qaz2wsx</button>
+      <button type="button" class="chip" data-pw="correct-horse-battery-staple">correct-horse-battery-staple</button>
+    </div>
+
+    <div id="verdict" class="verdict" aria-live="polite">
+      <div class="meter" role="img" aria-label="strength meter">
+        <span class="seg"></span><span class="seg"></span><span class="seg"></span>
+        <span class="seg"></span><span class="seg"></span>
+      </div>
+      <div class="readout">
+        <span id="label" class="label">—</span>
+        <span id="guesses" class="guesses"></span>
+      </div>
+    </div>
+
+    <div class="result" hidden>
+      <section class="cracktime">
+        <h2>How long to crack</h2>
+        <div class="cards">
+          <div class="card"><span class="ct-when" id="ct-throttled">—</span><span class="ct-what">online, rate-limited<small>100 guesses / hour</small></span></div>
+          <div class="card"><span class="ct-when" id="ct-online">—</span><span class="ct-what">online, no limit<small>10 guesses / second</small></span></div>
+          <div class="card"><span class="ct-when" id="ct-slow">—</span><span class="ct-what">stolen database, slow hash<small>10⁴ / second · bcrypt</small></span></div>
+          <div class="card danger"><span class="ct-when" id="ct-fast">—</span><span class="ct-what">stolen database, fast hash<small>10¹⁰ / second · GPU</small></span></div>
+        </div>
+      </section>
+
+      <section class="breakdown">
+        <h2>What the lab found</h2>
+        <div id="pw-render" class="pw-render" aria-hidden="true"></div>
+        <ul id="patterns" class="patterns"></ul>
+        <p id="no-patterns" class="no-patterns" hidden>No obvious patterns — this is being treated as a brute-force string. That's the strong case.</p>
+      </section>
+
+      <section class="advice">
+        <p id="warning" class="warning" hidden></p>
+        <ul id="suggestions" class="suggestions"></ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>What is this?</h2>
+    <p>A strength meter that counts the dots isn't measuring anything — <code>P@ssw0rd</code> clears every "8 characters, a number and a symbol" rule and falls in seconds. This lab estimates the thing that actually matters: <strong>how many guesses</strong> a cracker needs. It hunts for the shortcuts real crackers use first — a <em>dictionary word</em>, a <em>keyboard walk</em> like <code>qwerty</code>, a <em>leet disguise</em> like <code>0</code> for <code>o</code>, a <em>date</em> — explains the password as the cheapest chain of those, and turns the result into a crack time. The same engine ships as a CLI and an npm package. Inspired by Dropbox's zxcvbn, written from scratch.</p>
+  </section>
+
+  <footer class="foot">
+    <p>Build #005 of <a href="https://tejashvitiwari.com/builds/">100 Builds</a> · <a href="https://github.com/tejashvi09/password-strength-lab">source on GitHub</a></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
