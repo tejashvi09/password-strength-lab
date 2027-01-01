@@ -73,9 +73,45 @@ export function matchGuesses(m, card) {
       const unitGuess = m.unit.length === 1 ? card : Math.min(Math.pow(card, m.unit.length), 1e8);
       return unitGuess * m.reps;
     }
+    case "alpharun":
+      return m.guesses;
     default:
       return Math.pow(card, m.token.length);
   }
+}
+
+// A run of letters that reads like a word is drawn from a far smaller space than
+// 26^n random letters — even when it isn't in our word list. This catches the
+// long tail ("rainbow", "swordfish", an obscure or foreign word) so a plain
+// lowercase word never scores as if it were random noise.
+function isPronounceable(run) {
+  const n = run.length;
+  if (n < 4) return false;
+  const vowels = (run.match(/[aeiouy]/g) || []).length;
+  const vr = vowels / n;
+  if (vr < 0.12 || vr > 0.85) return false;       // all consonants or all vowels → looks random
+  if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(run)) return false; // 5+ consonants in a row
+  return true;
+}
+
+function alphaRunGuesses(run) {
+  // ~200 openings, then a modest branching factor per extra letter — far below 26^n.
+  return Math.min(Math.pow(26, run.length), 200 * Math.pow(7, Math.max(0, run.length - 3)));
+}
+
+// Word-like letter runs, added as candidates so the decomposition can price them
+// as language rather than as random characters.
+function alphaRunMatches(password) {
+  const out = [];
+  const re = /[a-zA-Z]{4,}/g;
+  let m;
+  while ((m = re.exec(password))) {
+    const token = m[0], lower = token.toLowerCase();
+    if (!isPronounceable(lower)) continue;
+    const i = m.index, j = i + token.length - 1;
+    out.push({ i, j, type: "alpharun", token, guesses: alphaRunGuesses(lower) * capVariations(token) });
+  }
+  return out;
 }
 
 // The minimal-guess decomposition, by forward dynamic programming in log space
@@ -88,7 +124,7 @@ export function estimateGuesses(password) {
   const lnCard = Math.log(card);
 
   const starts = Array.from({ length: n }, () => []);
-  for (const m of allMatches(password)) starts[m.i].push(m);
+  for (const m of [...allMatches(password), ...alphaRunMatches(password)]) starts[m.i].push(m);
 
   const minLn = new Array(n + 1).fill(Infinity);
   const back = new Array(n + 1).fill(null);

@@ -3,12 +3,12 @@
 // found, and advice. Runs entirely locally; the password never leaves here.
 
 import { estimateGuesses } from "./guesses.js";
-import { scoreFromGuesses, SCORE_LABELS, crackTimes, feedback } from "./estimate.js";
+import { scorePassword, SCORE_LABELS, crackTimes, feedback } from "./estimate.js";
 
 export function analyze(password) {
   password = String(password ?? "");
   const { guesses, sequence, cardinality } = estimateGuesses(password);
-  const score = scoreFromGuesses(guesses);
+  const score = scorePassword(guesses, password);
   const times = crackTimes(guesses);
 
   // the recognised patterns, as a tidy list for display
@@ -43,6 +43,8 @@ function describe(s) {
       return s.leet
         ? `“${s.word}” in disguise (${s.dict === "passwords" ? "common password" : "dictionary word"})`
         : `${s.dict === "passwords" ? "common password" : "dictionary word"} “${s.word}”`;
+    case "alpharun":
+      return "a word-like run of letters";
     case "keyboard":
       return `keyboard walk on the ${s.layout}${s.turns ? `, ${s.turns} turn${s.turns === 1 ? "" : "s"}` : ""}`;
     case "date":

@@ -12,12 +12,42 @@ export const ATTACK_SPEEDS = {
   offline_fast_hash: 1e10         // a stolen MD5/SHA database on a GPU rig
 };
 
+// Raw score purely from the guess estimate. Thresholds are deliberately strict:
+// an offline GPU attack does ~10^10 guesses a second, so anything under ~10^12
+// is not genuinely safe against a leaked-database attacker.
 export function scoreFromGuesses(guesses) {
   if (guesses < 1e3) return 0;
   if (guesses < 1e6) return 1;
-  if (guesses < 1e8) return 2;
-  if (guesses < 1e10) return 3;
+  if (guesses < 1e9) return 2;
+  if (guesses < 1e12) return 3;
   return 4;
+}
+
+// How many character classes a password draws on.
+export function charClasses(password) {
+  let c = 0;
+  if (/[a-z]/.test(password)) c++;
+  if (/[A-Z]/.test(password)) c++;
+  if (/[0-9]/.test(password)) c++;
+  if (/[^a-zA-Z0-9]/.test(password)) c++;
+  return c;
+}
+
+// The score a user actually sees: the raw guess score, then capped by length and
+// variety so a short or low-variety password can never read as strong. Length
+// and variety aren't strength on their own — but a password that lacks them is
+// never strong, whatever the guess count says.
+export function scorePassword(guesses, password) {
+  let s = scoreFromGuesses(guesses);
+  const n = password.length;
+  const c = charClasses(password);
+  if (n < 6) return Math.min(s, 0);
+  if (n < 8) s = Math.min(s, 1);
+  else if (n < 10) s = Math.min(s, 2);
+  else if (n < 12) s = Math.min(s, 3);   // "very strong" needs at least 12 characters
+  if (s >= 4 && c < 3) s = 3;            // ...and at least three character types
+  if (c <= 1) s = Math.min(s, 2);        // a single character type caps at "fair"
+  return s;
 }
 
 // An attacker expects to find it after about half the space.
@@ -65,33 +95,39 @@ export function feedback(sequence, password, score) {
   let warning = "";
   const types = new Set(sequence.map((s) => s.type));
   const topDict = sequence.find((s) => s.type === "dictionary" && s.dict === "passwords" && s.rank <= 50);
+  const words = sequence.filter((s) => s.type === "dictionary" || s.type === "alpharun");
+  // a single word (in our list or just word-like) plus maybe a digit or symbol
+  const justAWord = words.length === 1 &&
+    sequence.every((s) => ["dictionary", "alpharun", "date", "bruteforce"].includes(s.type));
+  const classes = charClasses(password);
 
   if (topDict) {
     warning = "This is one of the most common passwords in the world.";
-  } else if (sequence.length === 1 && sequence[0].type === "dictionary") {
-    warning = "This is a single dictionary word — the first thing any cracker tries.";
+  } else if (justAWord) {
+    warning = "This is basically a single word — the first thing any cracker tries, digit on the end or not.";
   } else if (types.has("keyboard")) {
     warning = "Keyboard patterns like “qwerty” or “1qaz” are well known to crackers.";
   } else if (types.has("date")) {
     warning = "Dates and years are easy to guess — there aren't many of them.";
   }
 
-  if (types.has("dictionary")) {
+  if (types.has("dictionary") || types.has("alpharun")) {
     const leet = sequence.some((s) => s.type === "dictionary" && s.leet);
     suggestions.push(leet
       ? "Predictable substitutions like “@” for “a” or “0” for “o” barely slow anyone down."
-      : "Avoid common words, names and passwords.");
+      : "Avoid real words and names — crackers start with a dictionary.");
   }
   if (types.has("keyboard")) suggestions.push("Avoid straight runs across the keyboard.");
   if (types.has("date")) suggestions.push("Keep birthdays, anniversaries and years out of it.");
   if (types.has("sequence")) suggestions.push("Avoid sequences like “abc” or “1234”.");
   if (types.has("repeat")) suggestions.push("Avoid repeated characters like “aaa” or “abcabc”.");
   if (password.length < 12) suggestions.push("Make it longer — aim for at least 12 characters.");
+  if (classes <= 2 && password.length >= 6) suggestions.push("Mix in upper and lower case, digits and a symbol.");
 
-  if (score >= 3 && !warning) {
+  if (score >= 4 && !warning) {
     if (!suggestions.length) suggestions.push("Looks solid. A password manager can store it so you never retype it.");
   } else if (!suggestions.length) {
-    suggestions.push("Use a passphrase of 3–4 unrelated words — long, strong and easy to remember.");
+    suggestions.push("Use a passphrase of 4–5 unrelated words, or let a password manager generate one.");
   }
 
   return { warning, suggestions };

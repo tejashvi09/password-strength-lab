@@ -4,6 +4,7 @@ import { analyze } from "../src/analyze.js";
 import {
   scoreFromGuesses, humanTime, crackTimeSeconds, ATTACK_SPEEDS
 } from "../src/estimate.js";
+import { scorePassword, charClasses } from "../src/estimate.js";
 import { estimateGuesses, cardinality, capVariations } from "../src/guesses.js";
 
 test("common passwords score 0 and carry a warning", () => {
@@ -92,4 +93,30 @@ test("weak passwords always get at least one suggestion", () => {
   for (const p of ["abc123", "qwerty", "summer"]) {
     assert.ok(analyze(p).suggestions.length > 0);
   }
+});
+
+// A common word plus a digit must never read as strong (the reported bug).
+test("a common word plus a digit is weak", () => {
+  for (const p of ["rainbow7", "cricket7", "elephant8", "basketball2", "dolphin9"]) {
+    assert.ok(analyze(p).score <= 1, `${p} should be weak or very weak`);
+  }
+});
+
+// A word-like run we don't list still isn't treated as random noise.
+test("an unlisted but word-like password is not very strong", () => {
+  const r = analyze("swordfish3");
+  assert.ok(r.score <= 2, "a plain word + digit shouldn't be strong");
+  assert.ok(r.patterns.some((p) => p.type === "alpharun" || p.type === "dictionary"));
+});
+
+test("length and variety cap the score", () => {
+  assert.equal(charClasses("abc"), 1);
+  assert.equal(charClasses("Abc1!"), 4);
+  // huge guess count can't lift a short password
+  assert.ok(scorePassword(1e20, "aB3$x") <= 1, "5 chars caps low");
+  // a single character class caps at fair, however long
+  assert.ok(scorePassword(1e30, "abcdefghijklmnop") <= 2, "all one class caps at fair");
+  // very strong needs length >= 12 and three character types
+  assert.ok(scorePassword(1e30, "aB3$x7Qz") < 4, "8 chars isn't very strong");
+  assert.equal(scorePassword(1e30, "aB3$xyZ9mK2p"), 4, "12 chars, 4 classes, huge guesses");
 });

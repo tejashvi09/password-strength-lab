@@ -44,17 +44,50 @@ export const COMMON_WORDS = [
   "black", "white", "green", "blue", "silver", "gold", "star", "moon",
   "sun", "sky", "tree", "river", "ocean", "mountain", "forest", "dream",
   "heart", "soul", "power", "super", "mega", "ultra", "magic", "ghost",
+  "phoenix", "rocket", "thunder", "storm", "flower", "rainbow", "sunshine",
+  "shadow", "crystal", "diamond", "pearl", "ruby", "amber", "jade",
+  // animals
   "tiger", "lion", "eagle", "wolf", "bear", "shark", "snake", "dragon",
-  "phoenix", "rocket", "thunder", "storm", "winter", "flower", "apple",
-  "coffee", "chocolate", "pizza", "cookie", "candy", "sugar", "honey",
+  "dolphin", "whale", "horse", "pony", "puppy", "kitten", "monkey", "panda",
+  "panther", "leopard", "cheetah", "falcon", "hawk", "raven", "rabbit",
+  "turtle", "spider", "scorpion", "cobra", "python", "lizard", "penguin",
+  "elephant", "giraffe", "zebra", "kangaroo", "koala", "otter", "fox",
+  "butterfly", "dragonfly", "peacock", "parrot", "owl", "swan", "dove",
+  // food
+  "apple", "mango", "banana", "orange", "grape", "cherry", "peach", "melon",
+  "lemon", "berry", "pineapple", "coconut", "strawberry", "chocolate",
+  "vanilla", "caramel", "coffee", "pizza", "burger", "cookie", "candy",
+  "sugar", "honey", "butter", "cheese", "bacon", "noodle", "pepper",
+  // sports / teams
+  "soccer", "football", "cricket", "hockey", "tennis", "rugby", "boxing",
+  "baseball", "basketball", "volleyball", "badminton", "swimming", "racing",
+  "champion", "winner", "striker", "keeper", "captain", "rookie",
+  // nature / places
+  "meadow", "valley", "canyon", "desert", "island", "jungle", "garden",
+  "blossom", "willow", "maple", "cedar", "lotus", "bamboo",
+  "galaxy", "comet", "nebula", "aurora", "eclipse", "meteor", "cosmos",
+  "london", "paris", "tokyo", "berlin", "madrid", "rome", "cairo",
+  "india", "america", "canada", "brazil", "france", "china", "japan",
+  // adjectives / misc
+  "happy", "lucky", "sunny", "stormy", "mighty", "brave", "clever", "gentle",
+  "silent", "golden", "royal", "noble", "wild", "free", "swift", "bright",
+  "crimson", "scarlet", "azure", "violet", "indigo", "emerald", "cobalt",
+  "freedom", "justice", "victory", "destiny", "legend", "hero", "warrior",
+  "hunter", "ranger", "rider", "raider", "sniper", "soldier", "knight",
+  "wizard", "witch", "mage", "vampire", "zombie", "goblin", "titan",
   // names
   "john", "david", "james", "robert", "michael", "william", "richard",
+  "joseph", "thomas", "charles", "daniel", "matthew", "andrew", "joshua",
   "mary", "sarah", "emma", "olivia", "sophia", "isabella", "mia", "amelia",
+  "jessica", "jennifer", "ashley", "emily", "hannah", "grace", "chloe",
   "raj", "amit", "priya", "arjun", "vijay", "anita", "sunil", "rahul",
+  "rohan", "rohit", "sanjay", "deepak", "neha", "pooja", "kiran", "ananya",
   "alex", "chris", "sam", "max", "ryan", "kevin", "jason", "brian",
+  "jordan", "tyler", "aaron", "nathan", "justin", "dylan", "lucas",
   // tech-ish
   "admin", "user", "test", "root", "server", "system", "network", "cyber",
-  "hacker", "coder", "ninja", "master", "wizard", "pirate", "legend"
+  "hacker", "coder", "ninja", "master", "wizard", "pirate", "legend",
+  "login", "secure", "access", "secret", "google", "amazon", "oracle"
 ];
 
 // Physical QWERTY keyboard, used to detect walks like "qwerty" or "asdf".
